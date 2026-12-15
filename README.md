@@ -6,7 +6,10 @@ Rizq is a local-first Android Progressive Web App prototype for salary, budget, 
 
 - Salary received and other-income entries: record take-home, source, date, and optional note; logged income updates the cash balance.
 - Editable payroll calendar: employer, pay frequency, usual payday, and next expected payday.
-- Monthly budget with editable planning amounts and a safe-to-spend estimate.
+- Priority-first payday allocation preview with explicit confirmation; due days break ties within the priority order. Missing essential targets stay visibly unset and block allocation rather than being treated as zero.
+- Editable monthly targets, include/exclude controls, priority, and due day; each category shows planned target, assigned amount, actual spending, and remaining amount.
+- A cash breakdown separates total account balance, remaining plan commitments, goal earmarks, and free cash. Paycheck allocation uses unallocated current-month income rather than reallocating the full account balance.
+- Optional target suggestions average up to three completed months of local expense history. Suggestions only fill the edit form; they are saved only after review.
 - Manual expenses and CSV import, with duplicate rows skipped and imported categories marked for review.
 - Recurring subscription tracking with price, cycle, next charge, payment note, and in-app renewal reminders.
 - Editable goals with targets, current savings, dates, and a shortfall estimate after unpaid plan costs and other earmarked goals; manual cash balance, opportunity notes, assets and debts.
@@ -16,7 +19,7 @@ Rizq is a local-first Android Progressive Web App prototype for salary, budget, 
 - Encrypted, password-protected backup and restore.
 - Offline app shell after first load; records stay in this browser’s local storage.
 
-The cash figure is an account-balance snapshot that includes savings earmarked for goals. Recording new salary/other income increases it; recording a new expense decreases it. Transfers to goals leave total cash unchanged. If you enter old transactions, update the snapshot afterward to avoid applying those changes twice.
+The cash figure is an account-balance snapshot that includes savings earmarked for goals. Recording new salary/other income increases it; recording a new expense decreases it. Transfers to goals leave total cash unchanged. If you enter old transactions, update the snapshot afterward to avoid applying those changes twice. An income entry is not assigned to categories until you review and confirm the allocation; unallocated income remains visible in Plan.
 
 ## Starting setup
 
