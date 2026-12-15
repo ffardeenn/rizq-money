@@ -70,7 +70,7 @@
 
       <section class="view" id="view-goals" data-view="goals">
         <div class="page-heading"><p class="eyebrow">GROW WITH INTENTION</p><h1>Goals & assets</h1><p>Keep cash goals, investments, and what you own visible.</p></div>
-        <div class="cash-snapshot panel"><div><span class="eyebrow">CASH ACROSS YOUR ACCOUNTS</span><strong id="cash-on-hand">PKR 0</strong><small>Set your starting total once, including money earmarked for goals. New income and expenses adjust it automatically; transfers between your accounts do not.</small></div><button class="small-button" data-action="cash">Update</button></div>
+        <div class="cash-snapshot panel"><div><span class="eyebrow">CASH ACROSS YOUR ACCOUNTS</span><strong id="cash-on-hand">PKR 0</strong><small>Set your starting total once, including money earmarked for goals. New income and expenses adjust it automatically; transfers between your accounts do not.</small><div class="cash-breakdown"><span>Planned costs <b id="cash-reserved-costs">Not set</b></span><span>Goal earmarks <b id="cash-reserved-goals">PKR 0</b></span><span>Free after reserves <b id="cash-free">Not set</b></span></div></div><button class="small-button" data-action="cash">Update</button></div>
         <div class="section-heading"><div><p class="eyebrow">SAVING TOWARD</p><h2>Your goals</h2></div><button class="small-button small-button-accent" data-action="goal">＋ Add goal</button></div>
         <div class="goal-grid" id="goal-list"></div>
         <div class="section-heading section-heading-spaced"><div><p class="eyebrow">WHAT YOU OWN / OWE</p><h2>Balance sheet</h2></div></div>
@@ -87,6 +87,8 @@
           <button class="outline-button" data-action="salary">＋ Record salary received</button>
         </article>
         <div class="section-heading section-heading-spaced"><div><p class="eyebrow">MONTHLY ALLOCATION</p><h2>Budget categories</h2></div><button class="small-button" id="budget-edit">Edit amounts</button></div>
+        <div class="allocation-alert hidden" id="budget-warning"></div>
+        <div class="allocation-toolbar"><span class="muted" id="unallocated-income-label">Unallocated income</span><button class="small-button small-button-accent" id="allocate-unassigned">Review allocation</button></div>
         <div class="panel plan-budget-list" id="plan-budget-list"></div>
         <div class="section-heading section-heading-spaced"><div><p class="eyebrow">WHAT MATTERS TO YOU</p><h2>Advice settings</h2></div></div>
         <div class="panel preference-list">
