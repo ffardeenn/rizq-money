@@ -1,0 +1,15 @@
+{
+  "name": "Rizq — Personal Money Plan",
+  "short_name": "Rizq",
+  "description": "A private, local-first salary and money planner.",
+  "lang": "en-PK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0d1c19",
+  "theme_color": "#102b25",
+  "icons": [
+    {"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}
+  ]
+}
