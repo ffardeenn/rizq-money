@@ -4,15 +4,19 @@ Rizq is a local-first Android Progressive Web App prototype for salary, budget, 
 
 ## What is included
 
-- Salary received entry: records actual take-home, optional gross salary and tax withheld, and updates the active payroll profile.
+- Salary received and other-income entries: record take-home, source, date, and optional note; logged income updates the cash balance.
 - Editable payroll calendar: employer, pay frequency, usual payday, and next expected payday.
 - Monthly budget with editable planning amounts and a safe-to-spend estimate.
 - Manual expenses and CSV import, with duplicate rows skipped and imported categories marked for review.
 - Recurring subscription tracking with price, cycle, next charge, payment note, and in-app renewal reminders.
-- Goals, opportunity notes, assets and debts, ready for you to enter on your device.
+- Editable goals with targets, current savings, dates, and a shortfall estimate after unpaid plan costs and other earmarked goals; manual cash balance, opportunity notes, assets and debts.
+- Local extra-funds suggestions prioritize the recorded plan and goals. They never move or invest money automatically.
+- On-device app feedback/request list with statuses and an optional reviewed copy/open handoff to ChatGPT. It cannot modify the app by itself.
 - Purchase scenario check, external research handoff with an editable preview, and saved research notes.
 - Encrypted, password-protected backup and restore.
 - Offline app shell after first load; records stay in this browser’s local storage.
+
+The cash figure is an account-balance snapshot that includes savings earmarked for goals. Recording new salary/other income increases it; recording a new expense decreases it. Transfers to goals leave total cash unchanged. If you enter old transactions, update the snapshot afterward to avoid applying those changes twice.
 
 ## Starting setup
 
@@ -35,3 +39,4 @@ For Android, open the HTTPS address in Chrome and choose **Install app** or **Ad
 ## Important limits
 
 This is a first version, not a connected bank or live investment service. Live tax, product, and market information must be checked through the linked official sources or an external research tool. Religious rulings are not issued by the app; disputed matters should be checked with the user’s chosen scholar or marja. The estimate feature relies on the entered budget and simple local rules; it is not a substitute for reviewing the full decision.
+
