@@ -7,6 +7,7 @@ Rizq is a local-first Android Progressive Web App prototype for salary, budget, 
 - Salary received and other-income entries: record take-home, source, date, and optional note; logged income updates the cash balance.
 - Editable payroll calendar: employer, pay frequency, usual payday, and next expected payday.
 - Priority-first payday allocation preview with explicit confirmation; due days break ties within the priority order. Missing essential targets stay visibly unset and block allocation rather than being treated as zero.
+- Home-screen next moves are calculated on-device from the user's own income, targets, spending, goals, and recurring charges. They can flag missing essentials, unassigned income, overspent targets, an unset reserve, a goal gap, and recurring costs; they never transfer money or change targets automatically.
 - Editable monthly targets, include/exclude controls, priority, and due day; each category shows planned target, assigned amount, actual spending, and remaining amount.
 - A cash breakdown separates total account balance, remaining plan commitments, goal earmarks, and free cash. Paycheck allocation uses unallocated current-month income rather than reallocating the full account balance.
 - Optional target suggestions average up to three completed months of local expense history. Suggestions only fill the edit form; they are saved only after review.
@@ -17,7 +18,7 @@ Rizq is a local-first Android Progressive Web App prototype for salary, budget, 
 - On-device app feedback/request list with statuses and an optional reviewed copy/open handoff to ChatGPT. It cannot modify the app by itself.
 - Purchase scenario check, external research handoff with an editable preview, and saved research notes.
 - Encrypted, password-protected backup and restore.
-- Offline app shell after first load; records stay in this browser’s local storage.
+- Offline app shell after first load; records stay in this browser's local storage. The app requests persistent browser storage where supported and protects unreadable saved data from being overwritten by a blank state.
 
 The cash figure is an account-balance snapshot that includes savings earmarked for goals. Recording new salary/other income increases it; recording a new expense decreases it. Transfers to goals leave total cash unchanged. If you enter old transactions, update the snapshot afterward to avoid applying those changes twice. An income entry is not assigned to categories until you review and confirm the allocation; unallocated income remains visible in Plan.
 
@@ -42,4 +43,3 @@ For Android, open the HTTPS address in Chrome and choose **Install app** or **Ad
 ## Important limits
 
 This is a first version, not a connected bank or live investment service. Live tax, product, and market information must be checked through the linked official sources or an external research tool. Religious rulings are not issued by the app; disputed matters should be checked with the user’s chosen scholar or marja. The estimate feature relies on the entered budget and simple local rules; it is not a substitute for reviewing the full decision.
-

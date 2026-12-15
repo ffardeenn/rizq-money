@@ -40,20 +40,27 @@ const DEFAULT_STATE = {
 };
 
 function freshState(){ return structuredClone(DEFAULT_STATE); }
+let storageLoadError=false,storageErrorNotice=false;
 function loadState(){
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (!saved) return freshState();
     const parsed = JSON.parse(saved);
-    if (!parsed || parsed.version !== 1) return freshState();
-    const base=freshState(),oldBudget=Array.isArray(parsed.budget)?parsed.budget:[];
+    if (!parsed || parsed.version !== 1) {storageLoadError=true;return freshState();}
+    const base=freshState(),oldBudget=Array.isArray(parsed.budget)?parsed.budget.filter(b=>b&&typeof b==='object'&&!Array.isArray(b)):[];
     const budget=base.budget.map(def=>{const old=oldBudget.find(b=>b.id===def.id);return old?{...def,...old,active:old.active??Number(old.amount||0)>0}:def;}).concat(oldBudget.filter(b=>!base.budget.some(def=>def.id===b.id)).map(b=>({...b,active:b.active??Number(b.amount||0)>0,priority:b.priority||8})));
-    return {...base,...parsed,budget,allocations:Array.isArray(parsed.allocations)?parsed.allocations:[],profile:{...base.profile,...parsed.profile},reminders:{...base.reminders,...parsed.reminders},privacy:{...base.privacy,...parsed.privacy},feedback:Array.isArray(parsed.feedback)?parsed.feedback:[]};
-  } catch { return freshState(); }
+    const list=(key)=>Array.isArray(parsed[key])?parsed[key].filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):base[key];
+    const object=(value)=>value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+    return {...base,...parsed,budget,transactions:list('transactions'),allocations:list('allocations'),subscriptions:list('subscriptions'),research:list('research'),goals:list('goals'),assets:list('assets'),debts:list('debts'),opportunities:list('opportunities'),feedback:list('feedback'),profile:{...base.profile,...object(parsed.profile)},reminders:{...base.reminders,...object(parsed.reminders)},privacy:{...base.privacy,...object(parsed.privacy)}};
+  } catch { storageLoadError=true;return freshState(); }
 }
 let state = loadState();
 let toastTimer;
-function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+function save(){
+  if(storageLoadError){if(!storageErrorNotice){storageErrorNotice=true;toast('Existing local data could not be read. Rizq is protecting it from being overwritten.');}return false;}
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));return true;}
+  catch(error){console.error('Rizq could not save local data.',error);toast('Rizq could not save this change. Export a backup and free device storage.');return false;}
+}
 function categoryName(id){ return CATEGORIES.find(c=>c.id===id)?.name || 'Other'; }
 function toast(message){ const el=document.getElementById('toast'); el.textContent=message; el.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove('show'),2600); }
 function byDateDesc(a,b){ return String(b.date||'').localeCompare(String(a.date||'')); }
@@ -108,6 +115,7 @@ function renderHome(){
   const pct=planned?Math.min(100,spent/planned*100):0; document.getElementById('budget-progress').style.width=`${pct}%`;
   document.getElementById('safe-track-fill').style.width=`${planned?Math.min(100,safe/planned*100):0}%`;
   const date=state.profile.nextPayDate; document.getElementById('next-payday').textContent=date?prettyDate(date):'Add your payroll date';
+  const cashTotal=document.getElementById('account-cash-total');if(cashTotal)cashTotal.textContent=money(state.profile.cashOnHand||0);
   const spends=spentByCategory();
   const preview=['home','daily','mother','emergency'].map(id=>{
     const cat=CATEGORIES.find(c=>c.id===id), row=state.budget.find(b=>b.id===id),budget=row?.active?monthBudget(id):null, actual=spends[id]||0;
@@ -115,8 +123,39 @@ function renderHome(){
     return `<div class="budget-row"><span class="budget-name">${cat.icon} &nbsp;${esc(cat.name)}</span><span class="budget-amount">${budget===null?'Not set':`${money(actual)} spent / ${money(budget)} target`}</span><div class="mini-track"><span style="width:${width}%"></span></div></div>`;
   }).join('');
   document.getElementById('budget-preview').innerHTML=preview;
+  renderInsights();
   const upcoming=state.subscriptions.filter(s=>s.active!==false).sort((a,b)=>String(a.nextDate||'9999').localeCompare(String(b.nextDate||'9999'))).slice(0,3);
   document.getElementById('upcoming-list').innerHTML=upcoming.length?upcoming.map(s=>`<div class="upcoming-item"><div class="item-main"><span class="item-dot">↻</span><div><strong>${esc(s.name)}</strong><small>${esc(s.frequency)} · ${prettyDate(s.nextDate)}</small></div></div><span class="item-amount">${money(s.amount)}</span></div>`).join(''):`<div class="empty-state">No subscriptions yet. Add your recurring tools and renewal dates to catch charges before they land.</div>`;
+}
+function renderInsights(){
+  const el=document.getElementById('insight-list');if(!el)return;
+  const insights=[],spent=spentByCategory(),missing=missingRequiredBudget(),monthIncome=currentIncome(),unassigned=unallocatedIncome();
+  if(!monthIncome){
+    insights.push({icon:'＋',title:'Start with your real take-home pay',body:'Record the amount that reached your account. Rizq will prepare a priority-ordered plan for essentials, commitments, reserves, goals and investing.',action:'Record income',actionKey:'salary',nav:'home',type:'primary'});
+  }else if(unassigned>0){
+    insights.push({icon:'↗',title:`${money(unassigned)} is waiting for a plan`,body:'Review the next allocation against your monthly targets. Nothing moves automatically; the amount stays in your cash balance until you confirm.',action:'Review allocation',actionKey:'allocation',nav:'plan',type:'primary'});
+  }
+  if(missing.length){
+    insights.push({icon:'!',title:'Set essential costs before judging surplus',body:`${missing.slice(0,2).join(' and ')} ${missing.length===1?'has':'have'} no confirmed target. Add an amount or explicitly mark it not applicable so the remaining-cash estimate is meaningful.`,action:'Set monthly targets',actionKey:'budget',nav:'plan'});
+  }
+  const over=state.budget.filter(b=>b.active&&Number(b.amount)>0&&Number(spent[b.id]||0)>Number(b.amount)).sort((a,b)=>(Number(spent[b.id])-Number(b.amount))-(Number(spent[a.id])-Number(a.amount)))[0];
+  if(over){const excess=Number(spent[over.id])-Number(over.amount);insights.push({icon:'↗',title:`${categoryName(over.id)} is ${money(excess)} over target`,body:'Check the recent entries for this category. If the pattern is expected, adjust next month’s target; otherwise choose one expense to reduce.',action:'Review spending',nav:'activity'});}
+  const emergency=state.budget.find(b=>b.id==='emergency');
+  if(!missing.length&&(!emergency?.active||!Number(emergency.amount||0))){
+    insights.push({icon:'◈',title:'Give your safety reserve a clear target',body:'A planned emergency reserve can protect essentials when income or expenses change. Choose an amount that fits your situation; this suggestion does not assume a universal target.',action:'Set reserve target',actionKey:'budget',nav:'plan'});
+  }
+  const goal=state.goals.filter(g=>Number(g.target||0)>Number(g.saved||0)).sort((a,b)=>Number(a.priority==='priority'?0:a.priority==='work'?1:2)-Number(b.priority==='priority'?0:b.priority==='work'?1:2)||String(a.due||'9999').localeCompare(String(b.due||'9999')))[0];
+  if(goal&&monthIncome&&unassigned===0){
+    const gap=Math.max(0,Number(goal.target)-Number(goal.saved||0));
+    insights.push({icon:'◎',title:`Keep ${esc(goal.name)} moving`,body:`${money(gap)} remains toward this goal. Review whether next month’s savings target matches your timeline and other commitments.`,action:'Open goals',nav:'goals'});
+  }
+  const recurring=state.subscriptions.filter(s=>s.active!==false).reduce((total,s)=>total+Number(s.amount||0)*(s.frequency==='Yearly'?1/12:s.frequency==='Quarterly'?1/3:1),0);
+  if(recurring>0&&insights.length<3){insights.push({icon:'↻',title:`${money(recurring)} in recurring costs each month`,body:'Review renewal dates and keep the services that support your work, wellbeing or priorities. Remove subscriptions you no longer use.',action:'Review subscriptions',nav:'activity',tab:'subscriptions'});}
+  if(!insights.length){
+    const investment=state.budget.find(b=>b.id==='investment');
+    insights.push({icon:'✦',title:'Your plan is up to date',body:investment?.active&&Number(investment.amount)>0?'Review your investments periodically for risk, fees, liquidity and the Shariah guidance you follow.':'Your essentials and current targets are accounted for. When ready, set a sustainable long-term investing target and review products carefully.',action:investment?.active?'Review plan':'Set a target',nav:'plan',type:'positive'});
+  }
+  el.innerHTML=insights.slice(0,3).map(i=>`<article class="insight-card ${i.type||''}"><span class="insight-icon" aria-hidden="true">${i.icon}</span><div class="insight-copy"><strong>${i.title}</strong><p>${i.body}</p><button type="button" class="insight-action" data-insight-nav="${i.nav}" data-insight-action="${i.actionKey||''}" data-insight-tab="${i.tab||''}">${i.action} <span aria-hidden="true">→</span></button></div></article>`).join('');
 }
 function renderActivity(){
   const list=[...state.transactions].sort(byDateDesc);
@@ -308,7 +347,7 @@ function downloadFile(text,name,type){const url=URL.createObjectURL(new Blob([te
 function importBackup(){document.getElementById('backup-file').click();}
 async function restoreBackup(file){
   if(!crypto?.subtle){toast('Restore needs a secure connection (HTTPS).');return;}
-  try{const encrypted=JSON.parse(await file.text());if(encrypted.format!=='rizq-encrypted-backup-v1')throw new Error('format');openModal('Unlock backup',`<p class="muted">Enter the password used when this backup was created.</p><form id="restore-form"><div class="field"><label for="restore-password">Backup password</label><input id="restore-password" type="password" required autocomplete="current-password"></div><div class="form-actions"><button type="button" class="small-button" id="form-cancel">Cancel</button><button class="small-button small-button-accent">Restore data</button></div></form>`,'ENCRYPTED BACKUP');document.getElementById('form-cancel').onclick=closeModal;document.getElementById('restore-form').onsubmit=async e=>{e.preventDefault();try{const pass=document.getElementById('restore-password').value,key=await deriveKey(pass,from64(encrypted.salt),['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(encrypted.iv)},key,from64(encrypted.ciphertext));const decoded=JSON.parse(new TextDecoder().decode(plain));if(decoded.format!=='rizq-backup-v1'||decoded.state?.version!==1)throw new Error('backup');state=decoded.state;save();render();closeModal();toast('Backup restored.');}catch{toast('Password is wrong or the backup file is damaged.');}};}catch{toast('That file is not a supported encrypted Rizq backup.');}
+  try{const encrypted=JSON.parse(await file.text());if(encrypted.format!=='rizq-encrypted-backup-v1')throw new Error('format');openModal('Unlock backup',`<p class="muted">Enter the password used when this backup was created.</p><form id="restore-form"><div class="field"><label for="restore-password">Backup password</label><input id="restore-password" type="password" required autocomplete="current-password"></div><div class="form-actions"><button type="button" class="small-button" id="form-cancel">Cancel</button><button class="small-button small-button-accent">Restore data</button></div></form>`,'ENCRYPTED BACKUP');document.getElementById('form-cancel').onclick=closeModal;document.getElementById('restore-form').onsubmit=async e=>{e.preventDefault();try{const pass=document.getElementById('restore-password').value,key=await deriveKey(pass,from64(encrypted.salt),['decrypt']);const plain=await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(encrypted.iv)},key,from64(encrypted.ciphertext));const decoded=JSON.parse(new TextDecoder().decode(plain));if(decoded.format!=='rizq-backup-v1'||decoded.state?.version!==1||!Array.isArray(decoded.state.transactions)||!Array.isArray(decoded.state.budget))throw new Error('backup');state={...freshState(),...decoded.state};storageLoadError=false;storageErrorNotice=false;if(!save())throw new Error('storage');render();closeModal();toast('Backup restored.');}catch{toast('Password is wrong, local storage is unavailable, or the backup file is damaged.');}};}catch{toast('That file is not a supported encrypted Rizq backup.');}
 }
 function parseCSVLine(line){const out=[];let cur='',quoted=false;for(let i=0;i<line.length;i++){const c=line[i];if(c==='"'&&line[i+1]==='"'&&quoted){cur+='"';i++;}else if(c==='"')quoted=!quoted;else if(c===','&&!quoted){out.push(cur.trim());cur='';}else cur+=c;}out.push(cur.trim());return out;}
 function importCSV(file){
@@ -323,6 +362,7 @@ function checkReminders(){
 }
 function bindEvents(){
   document.addEventListener('click',e=>{
+    const insight=e.target.closest('[data-insight-nav]');if(insight){const action=insight.dataset.insightAction;showView(insight.dataset.insightNav);if(insight.dataset.insightTab)document.querySelector(`[data-subtab="${insight.dataset.insightTab}"]`)?.click();if(action==='salary')openSalaryModal();else if(action==='budget')editBudget();else if(action==='allocation')openAllocationPreview(unallocatedIncome());return;}
     const nav=e.target.closest('[data-nav]');if(nav){showView(nav.dataset.nav);return;}
     const action=e.target.closest('[data-action]');if(action){const a=action.dataset.action;if(a==='salary')openSalaryModal();if(a==='income')openOtherIncomeModal();if(a==='cash')openCashModal();if(a==='expense')openExpenseModal();if(a==='purchase'){showView('ask');document.getElementById('ask-input').value='Can I afford a purchase? Enter the amount and what it is for.';document.getElementById('ask-input').focus();}if(a==='ask'){showView('ask');document.getElementById('ask-input').focus();}if(a==='subscription')openSubscriptionModal();if(a==='goal')openGoalModal();if(a==='opportunity')openOpportunityModal();if(a==='research')openResearchModal();if(a==='feedback')openFeedbackModal();return;}
     const delTxn=e.target.closest('[data-delete-transaction]');if(delTxn){const t=state.transactions.find(x=>x.id===delTxn.dataset.deleteTransaction);if(t?.cashApplied)state.profile.cashOnHand=Number(state.profile.cashOnHand||0)+(t.type==='income'?-Number(t.amount||0):Number(t.amount||0));if(t?.type==='income')state.allocations=state.allocations.filter(a=>monthKey(a.date)!==monthKey(t.date));state.transactions=state.transactions.filter(x=>x.id!==delTxn.dataset.deleteTransaction);render();toast('Entry deleted; cash and allocations adjusted.');return;}
@@ -351,15 +391,17 @@ function bindEvents(){
   document.getElementById('backup-export').onclick=exportEncryptedBackup;
   document.getElementById('backup-import').onclick=importBackup;
   document.getElementById('backup-file').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f);e.target.value='';};
-  document.getElementById('reset-data').onclick=()=>{openModal('Reset this device?',`<p class="muted">This permanently deletes local entries, budgets, and settings from this browser. Export a backup first if you may need them.</p><div class="form-actions"><button class="small-button" id="reset-cancel">Keep my data</button><button class="small-button" id="reset-confirm" style="color:#f1a69c;border-color:#8a504b">Delete everything</button></div>`,'CAUTION');document.getElementById('reset-cancel').onclick=closeModal;document.getElementById('reset-confirm').onclick=()=>{localStorage.removeItem(STORAGE_KEY);state=freshState();render();closeModal();toast('Local data reset.');};};
+  document.getElementById('reset-data').onclick=()=>{openModal('Reset this device?',`<p class="muted">This permanently deletes local entries, budgets, and settings from this browser. Export a backup first if you may need them.</p><div class="form-actions"><button class="small-button" id="reset-cancel">Keep my data</button><button class="small-button" id="reset-confirm" style="color:#f1a69c;border-color:#8a504b">Delete everything</button></div>`,'CAUTION');document.getElementById('reset-cancel').onclick=closeModal;document.getElementById('reset-confirm').onclick=()=>{try{localStorage.removeItem(STORAGE_KEY);storageLoadError=false;storageErrorNotice=false;state=freshState();render();closeModal();toast('Local data reset.');}catch{toast('Rizq could not reset local data. Check browser storage permissions.');}};};
   document.querySelectorAll('[data-subtab]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('[data-subtab]').forEach(x=>x.classList.toggle('active',x===b));const showSubs=b.dataset.subtab==='subscriptions';document.getElementById('transactions-panel').classList.toggle('hidden',showSubs);document.getElementById('subscriptions-panel').classList.toggle('hidden',!showSubs);}));
 }
 
 document.addEventListener('DOMContentLoaded',()=>{
   bindEvents();render();
+  if(navigator.storage?.persist)navigator.storage.persist().catch(()=>{});
+  window.addEventListener('error',()=>toast('Rizq hit a problem. Your last saved data is still on this device; reload to continue.'));
+  window.addEventListener('unhandledrejection',()=>toast('Rizq could not finish an action. Your saved data is still on this device; try again.'));
   if(!state.profile.nextPayDate&&state.profile.paydayDay){state.profile.nextPayDate=computeNextPayDate(todayISO(),state.profile);render();}
   checkReminders();
   if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./sw.js').catch(()=>{});
   if(!localStorage.getItem(`${STORAGE_KEY}-onboarded`))setTimeout(()=>openModal('Set up your money plan',`<p class="muted">Start by entering your salary and payroll cycle. Then add your budget, goals, assets, and debts. Nothing is prefilled from another user.</p><button class="small-button small-button-accent" id="onboarding-edit">Set up salary and payroll →</button><p class="source-disclaimer">Your entries stay in this browser on this device. They are only shared if you choose an outside-tool handoff and include details.</p>`,'WELCOME'),100);document.getElementById('modal-content').addEventListener('click',e=>{if(e.target.id==='onboarding-edit'){localStorage.setItem(`${STORAGE_KEY}-onboarded`,'1');openPayrollModal();}});document.getElementById('modal-close').addEventListener('click',()=>localStorage.setItem(`${STORAGE_KEY}-onboarded`,'1'));document.getElementById('modal-backdrop').addEventListener('click',e=>{if(e.target.id==='modal-backdrop')localStorage.setItem(`${STORAGE_KEY}-onboarded`,'1');});
 });
-
