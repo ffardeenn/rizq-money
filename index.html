@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102b25">
+  <meta name="description" content="A private, local-first money planner for salary, spending, goals, and wealth building.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <title>Rizq — Money Plan</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#home" aria-label="Rizq home"><span class="brand-mark">ر</span><span><strong>Rizq</strong><small>YOUR MONEY PLAN</small></span></a>
+      <div class="top-actions"><span class="offline-pill"><i></i> On this device</span><button class="icon-button" id="settings-open" aria-label="Open settings" title="Settings">⚙</button></div>
+    </header>
+
+    <main id="main-content">
+      <section class="view active" id="view-home" data-view="home">
+        <div class="greeting-row"><div><p class="eyebrow" id="today-label">YOUR MONTH</p><h1>Your money,<br><em>on purpose.</em></h1></div><button class="month-chip" id="month-chip" type="button"></button></div>
+        <article class="hero-card">
+          <div class="hero-top"><span>SAFE TO SPEND</span><span class="estimate-badge" id="net-status">ESTIMATE</span></div>
+          <div class="safe-amount" id="safe-to-spend">PKR 0</div>
+          <p class="hero-note" id="safe-caption">After this month’s planned costs</p>
+          <div class="hero-divider"></div>
+          <div class="hero-foot"><span>Next payday</span><strong id="next-payday">Set your payroll date</strong></div>
+          <div class="safe-track"><span id="safe-track-fill"></span></div>
+          <div class="hero-foot hero-foot-small"><span id="spent-label">Spent this month</span><span id="spent-total">PKR 0</span></div>
+        </article>
+
+        <div class="quick-actions">
+          <button class="action-card action-primary" data-action="salary"><span class="action-icon">＋</span><span>Salary<br>received</span></button>
+          <button class="action-card" data-action="expense"><span class="action-icon">↘</span><span>Add an<br>expense</span></button>
+          <button class="action-card" data-action="purchase"><span class="action-icon">◇</span><span>Can I afford<br>this?</span></button>
+          <button class="action-card" data-action="ask"><span class="action-icon">↗</span><span>Ask /<br>research</span></button>
+        </div>
+
+        <div class="section-heading"><div><p class="eyebrow">THE MONTH AT A GLANCE</p><h2>Your plan</h2></div><button class="text-button" data-nav="plan">Edit plan <span>→</span></button></div>
+        <div class="panel budget-panel">
+          <div class="panel-heading"><div><strong>Budget used</strong><small id="budget-subtitle">Based on your monthly plan</small></div><strong id="budget-remaining">PKR 0 left</strong></div>
+          <div class="progress-track"><span id="budget-progress"></span></div>
+          <div class="budget-list" id="budget-preview"></div>
+        </div>
+
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">KEEP THE MOMENTUM</p><h2>Wealth moves</h2></div></div>
+        <div class="wealth-card">
+          <div class="wealth-icon">↗</div><div><strong>Build your earning power</strong><p>Track skills, career moves, and tools that could raise your income.</p></div><button class="arrow-button" data-nav="goals" aria-label="Open goals">→</button>
+        </div>
+
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">COMING UP</p><h2>Subscriptions</h2></div><button class="text-button" data-nav="activity">See all <span>→</span></button></div>
+        <div class="panel upcoming-panel" id="upcoming-list"></div>
+        <p class="principle-note"><span>✦</span> Spend with balance. Protect commitments, support family, and build steadily.</p>
+      </section>
+
+      <section class="view" id="view-activity" data-view="activity">
+        <div class="page-heading"><p class="eyebrow">YOUR MONEY, CLEARLY</p><h1>Activity</h1><p>Every expense and recurring charge, in one place.</p></div>
+        <div class="tab-row"><button class="subtab active" data-subtab="transactions">Transactions</button><button class="subtab" data-subtab="subscriptions">Subscriptions</button></div>
+        <div id="transactions-panel">
+          <div class="toolbar"><span class="muted" id="transaction-count">0 transactions</span><div><button class="small-button" id="csv-import">Import CSV</button><button class="small-button small-button-accent" data-action="expense">＋ Add</button></div></div>
+          <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
+          <div class="panel transaction-list" id="transaction-list"></div>
+        </div>
+        <div id="subscriptions-panel" class="hidden">
+          <div class="toolbar"><span class="muted" id="subscription-total">Recurring cost</span><button class="small-button small-button-accent" data-action="subscription">＋ Add subscription</button></div>
+          <div class="panel subscription-list" id="subscription-list"></div>
+        </div>
+      </section>
+
+      <section class="view" id="view-goals" data-view="goals">
+        <div class="page-heading"><p class="eyebrow">GROW WITH INTENTION</p><h1>Goals & assets</h1><p>Keep cash goals, investments, and what you own visible.</p></div>
+        <div class="section-heading"><div><p class="eyebrow">SAVING TOWARD</p><h2>Your goals</h2></div><button class="small-button small-button-accent" data-action="goal">＋ Add goal</button></div>
+        <div class="goal-grid" id="goal-list"></div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">WHAT YOU OWN / OWE</p><h2>Balance sheet</h2></div></div>
+        <div class="panel balance-panel" id="balance-sheet"></div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">MAKE THE NEXT MOVE</p><h2>Opportunity list</h2></div><button class="small-button" data-action="opportunity">＋ Add idea</button></div>
+        <div class="panel opportunity-list" id="opportunity-list"></div>
+      </section>
+
+      <section class="view" id="view-plan" data-view="plan">
+        <div class="page-heading"><p class="eyebrow">PLAN WITH THE PAYDAY</p><h1>Your plan</h1><p>Use take-home pay and edit every estimate as you learn the real numbers.</p></div>
+        <article class="payroll-card">
+          <div class="payroll-card-head"><div><p class="eyebrow">ACTIVE PAYROLL</p><h2 id="payroll-company-label">Current employer</h2></div><button class="icon-button icon-button-dark" id="payroll-edit" title="Edit payroll">✎</button></div>
+          <div class="payroll-details" id="payroll-details"></div>
+          <button class="outline-button" data-action="salary">＋ Record salary received</button>
+        </article>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">MONTHLY ALLOCATION</p><h2>Budget categories</h2></div><button class="small-button" id="budget-edit">Edit amounts</button></div>
+        <div class="panel plan-budget-list" id="plan-budget-list"></div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">WHAT MATTERS TO YOU</p><h2>Advice settings</h2></div></div>
+        <div class="panel preference-list">
+          <div><span>Show conventional and Shariah-screened options</span><span class="setting-on">ON</span></div>
+          <div><span>Label disputed rulings and ask your preference</span><span class="setting-on">ON</span></div>
+          <div><span>Wealth coach: proactive, ethical, long-term</span><span class="setting-on">ON</span></div>
+          <p>Specific fiqh / marja: <strong id="fiqh-value">Not set — ask when relevant</strong></p>
+          <button class="text-button" id="fiqh-edit">Set preference →</button>
+        </div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">CURRENT SOURCES</p><h2>Research links</h2></div></div>
+        <div class="source-grid">
+          <a href="https://www.fbr.gov.pk/" target="_blank" rel="noreferrer">FBR <span>Tax</span></a><a href="https://www.sbp.org.pk/" target="_blank" rel="noreferrer">SBP <span>Banking</span></a><a href="https://www.secp.gov.pk/" target="_blank" rel="noreferrer">SECP <span>Regulation</span></a><a href="https://www.mufap.com.pk/" target="_blank" rel="noreferrer">MUFAP <span>Funds</span></a><a href="https://savings.gov.pk/" target="_blank" rel="noreferrer">National Savings <span>Products</span></a><a href="https://quran.com/" target="_blank" rel="noreferrer">Quran.com <span>Qur’an</span></a><a href="https://sunnah.com/" target="_blank" rel="noreferrer">Sunnah.com <span>Hadith reference</span></a><a href="https://www.sistani.org/english/" target="_blank" rel="noreferrer">Sistani.org <span>Ja‘fari rulings</span></a>
+        </div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">YOUR DATA</p><h2>Private by design</h2></div></div>
+        <div class="panel data-panel"><p>Your records stay in this browser on this device. Make an encrypted backup so you can restore them if you change phones.</p><div class="button-row"><button class="small-button small-button-accent" id="backup-export">Export encrypted backup</button><button class="small-button" id="backup-import">Restore backup</button><input id="backup-file" type="file" accept=".json,application/json" hidden></div><button class="text-button danger-text" id="reset-data">Reset all app data</button></div>
+        <p class="fine-print">Estimates are not verified advice. External research may be outdated or disputed; check the source, date, fees, taxes, and your chosen scholar’s guidance.</p>
+      </section>
+
+      <section class="view" id="view-ask" data-view="ask">
+        <div class="page-heading"><p class="eyebrow">YOUR STRATEGIC MONEY COACH</p><h1>Think it through</h1><p>Ask about a purchase, a plan, or a way to grow your income.</p></div>
+        <div class="ask-box"><label for="ask-input">What are you considering?</label><textarea id="ask-input" rows="3" placeholder="e.g. Can I afford a PKR 20,000 dinner next weekend?" spellcheck="true"></textarea><div class="ask-actions"><button class="small-button" id="local-answer">Check my budget</button><button class="small-button small-button-accent" id="handoff-open">Research with an outside tool ↗</button></div></div>
+        <div id="ask-result" class="ask-result hidden"></div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">QUICK DECISIONS</p><h2>Start with one</h2></div></div>
+        <div class="prompt-list"><button data-prompt="I got paid today. Help me allocate this salary.">Plan my salary <span>→</span></button><button data-prompt="I’m considering a purchase. Help me compare its cost, upside, downside, and impact on my goals.">Check a purchase <span>→</span></button><button data-prompt="Find current investment options in Pakistan. Compare risk, fees, liquidity, tax, and Shariah status with dated sources.">Research an investment <span>→</span></button><button data-prompt="Suggest a realistic way to grow my income using my skills and situation. Give me one practical next step.">Find a wealth-building move <span>→</span></button></div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">KEEP USEFUL ANSWERS</p><h2>Research notes</h2></div><button class="small-button" data-action="research">＋ Save answer</button></div>
+        <div class="panel research-list" id="research-list"></div>
+        <div class="principle-note"><span>✦</span> The app calculates locally. Before an external handoff, you review and edit exactly what will be shared.</div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-nav="home"><span>⌂</span>Home</button>
+      <button class="nav-item" data-nav="activity"><span>↕</span>Activity</button>
+      <button class="nav-item nav-center" data-nav="ask"><span>✦</span>Ask</button>
+      <button class="nav-item" data-nav="goals"><span>◎</span>Goals</button>
+      <button class="nav-item" data-nav="plan"><span>▤</span>Plan</button>
+    </nav>
+  </div>
+
+  <div class="modal-backdrop hidden" id="modal-backdrop">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-top"><div><p class="eyebrow" id="modal-eyebrow">UPDATE YOUR PLAN</p><h2 id="modal-title">Add details</h2></div><button class="icon-button" id="modal-close" aria-label="Close">×</button></div><div id="modal-content"></div></section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="app.js" defer></script>
+</body>
+</html>
