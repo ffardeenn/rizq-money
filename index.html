@@ -55,10 +55,10 @@
       </section>
 
       <section class="view" id="view-activity" data-view="activity">
-        <div class="page-heading"><p class="eyebrow">YOUR MONEY, CLEARLY</p><h1>Activity</h1><p>Every expense and recurring charge, in one place.</p></div>
+        <div class="page-heading"><p class="eyebrow">YOUR MONEY, CLEARLY</p><h1>Activity</h1><p>Income, expenses, and recurring charges, in one place.</p></div>
         <div class="tab-row"><button class="subtab active" data-subtab="transactions">Transactions</button><button class="subtab" data-subtab="subscriptions">Subscriptions</button></div>
         <div id="transactions-panel">
-          <div class="toolbar"><span class="muted" id="transaction-count">0 transactions</span><div><button class="small-button" id="csv-import">Import CSV</button><button class="small-button small-button-accent" data-action="expense">＋ Add</button></div></div>
+          <div class="toolbar"><span class="muted" id="transaction-count">0 transactions</span><div><button class="small-button" id="csv-import">Import CSV</button><button class="small-button" data-action="income">＋ Income</button><button class="small-button small-button-accent" data-action="expense">＋ Expense</button></div></div>
           <input id="csv-file" type="file" accept=".csv,text/csv" hidden>
           <div class="panel transaction-list" id="transaction-list"></div>
         </div>
@@ -70,6 +70,7 @@
 
       <section class="view" id="view-goals" data-view="goals">
         <div class="page-heading"><p class="eyebrow">GROW WITH INTENTION</p><h1>Goals & assets</h1><p>Keep cash goals, investments, and what you own visible.</p></div>
+        <div class="cash-snapshot panel"><div><span class="eyebrow">CASH ACROSS YOUR ACCOUNTS</span><strong id="cash-on-hand">PKR 0</strong><small>Set your starting total once, including money earmarked for goals. New income and expenses adjust it automatically; transfers between your accounts do not.</small></div><button class="small-button" data-action="cash">Update</button></div>
         <div class="section-heading"><div><p class="eyebrow">SAVING TOWARD</p><h2>Your goals</h2></div><button class="small-button small-button-accent" data-action="goal">＋ Add goal</button></div>
         <div class="goal-grid" id="goal-list"></div>
         <div class="section-heading section-heading-spaced"><div><p class="eyebrow">WHAT YOU OWN / OWE</p><h2>Balance sheet</h2></div></div>
@@ -112,6 +113,9 @@
         <div class="prompt-list"><button data-prompt="I got paid today. Help me allocate this salary.">Plan my salary <span>→</span></button><button data-prompt="I’m considering a purchase. Help me compare its cost, upside, downside, and impact on my goals.">Check a purchase <span>→</span></button><button data-prompt="Find current investment options in Pakistan. Compare risk, fees, liquidity, tax, and Shariah status with dated sources.">Research an investment <span>→</span></button><button data-prompt="Suggest a realistic way to grow my income using my skills and situation. Give me one practical next step.">Find a wealth-building move <span>→</span></button></div>
         <div class="section-heading section-heading-spaced"><div><p class="eyebrow">KEEP USEFUL ANSWERS</p><h2>Research notes</h2></div><button class="small-button" data-action="research">＋ Save answer</button></div>
         <div class="panel research-list" id="research-list"></div>
+        <div class="section-heading section-heading-spaced"><div><p class="eyebrow">HELP IMPROVE RIZQ</p><h2>App feedback & requests</h2></div><button class="small-button small-button-accent" data-action="feedback">＋ New request</button></div>
+        <div class="feedback-hint">Requests are saved only on this device. Copy one into a coding assistant when you want help changing the app; it cannot edit or publish the app by itself.</div>
+        <div class="panel feedback-list" id="feedback-list"></div>
         <div class="principle-note"><span>✦</span> The app calculates locally. Before an external handoff, you review and edit exactly what will be shared.</div>
       </section>
     </main>
@@ -132,3 +136,4 @@
   <script src="app.js" defer></script>
 </body>
 </html>
+
